@@ -111,6 +111,15 @@
     "interval": 60
   },
   {
+    "name": "nossport",
+    "label": "NOS Sport",
+    "url": "https://nos.nl/sport",
+    "land": "Nederland",
+    "medium": "nieuwsmedia",
+    "cluster": "NL concurrentie",
+    "interval": 60
+  },
+  {
     "name": "nu",
     "label": "NU.nl",
     "url": "https://www.nu.nl",
