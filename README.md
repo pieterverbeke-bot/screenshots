@@ -139,7 +139,7 @@ schermvolgorde binnen het blok is.
 | Uitgever | `blok_bron` | Blok | Positie |
 |----------|-------------|------|---------|
 | DPG (HLN, AD, NU, De Morgen, Volkskrant, Trouw, Parool, Humo, indebuurt, Libelle, Margriet, …) | `data-list` | `data-list`, op de link of een element eromheen | `data-position` |
-| NOS | `data-tracking` | `nestId1` | `elementPos` |
+| NOS, NOS Sport | `data-tracking` | `nestId1` | `elementPos` |
 | NRC | `data-block`, `data-aside-action` | `data-block-role`/`-label`, zijkolom `data-aside-action` | `data-item-position` |
 | Sporza | `analyticsid`, anders `kop` | `analyticsid` | berekend |
 | Mediahuis (Nieuwsblad, GvA, De Standaard, De Telegraaf) | `section-id` | `section[id]` | berekend |
