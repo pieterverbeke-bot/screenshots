@@ -617,8 +617,10 @@ async function handleCloudflareChallenge(page) {
 // in een shadow root zit en met een gewone querySelector niet gevonden wordt (vandaar dat de
 // eerdere pogingen "geen accepteer-knop gevonden" rapporteerden). Klikt NOOIT
 // "Instellingen"/"Inloggen"/"Weiger". Retourneert {clicked: tekst} of {clicked: null, found: [...]}.
-async function clickAcceptDeep(context) {
-  return context.evaluate(() => {
+// Met `alleenVinden` klikt hij niet zelf, maar geeft hij het midden van de knop terug (x, y in het
+// venster), zodat de aanroeper er met de muis op kan klikken — zie handleDPGPrivacyGate.
+async function clickAcceptDeep(context, { alleenVinden = false } = {}) {
+  return context.evaluate((alleenVinden) => {
     const acceptPatterns = [
       /^akkoord$/i, /^akkoord en sluiten$/i, /^accepteren$/i, /^accepteer$/i,
       /^alles accepteren$/i, /^alle cookies accepteren$/i, /^alles aanvaarden$/i,
@@ -652,6 +654,11 @@ async function clickAcceptDeep(context) {
       if (!label || label.length > 40) continue;
       if (rejectPattern.test(label)) continue;
       if (acceptPatterns.some(p => p.test(label)) && isVisible(el)) {
+        if (alleenVinden) {
+          el.scrollIntoView({ block: 'center', inline: 'center' });
+          const r = el.getBoundingClientRect();
+          return { clicked: label, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        }
         el.click();
         return { clicked: label };
       }
@@ -659,7 +666,7 @@ async function clickAcceptDeep(context) {
     // Niets gevonden → geef de zichtbare knoplabels terug voor diagnostiek
     const found = [...new Set(clickables.filter(isVisible).map(labelOf).filter(Boolean))].slice(0, 25);
     return { clicked: null, found };
-  }).catch(() => ({ clicked: null, found: [] }));
+  }, alleenVinden).catch(() => ({ clicked: null, found: [] }));
 }
 
 // Detecteer en handel DPG Media privacy gate af (redirect naar myprivacy.dpgmedia.* of iframe)
@@ -669,6 +676,11 @@ async function handleDPGPrivacyGate(page) {
   // Case 1: Volledig geredirect naar myprivacy.dpgmedia.be of .nl consent-pagina.
   // De "Akkoord"-knop zit in een shadow DOM; met clickAcceptDeep piercen we die.
   // Bij klik navigeert de pagina via de callbackUrl terug naar de site (consent gezet).
+  // De klik moet een échte muisklik zijn: sinds begin december 2026 negeert deze pagina een
+  // klik uit script (`el.click()`, isTrusted=false) — er vertrekt dan geen consent-aanvraag en
+  // de pagina blijft staan, waarna de opname de wazige voorvertoning achter de gate toonde
+  // (HLN, Humo, RTL, NU, Libelle… op desktop). We zoeken de knop dus in de pagina en klikken
+  // op zijn coördinaten via de muis van de browser.
   if (url.includes('myprivacy.dpgmedia')) {
     console.log(`🔒 DPG privacy gate redirect detected: ${url}`);
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -676,8 +688,14 @@ async function handleDPGPrivacyGate(page) {
       await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 2500 : 1500));
       // Start navigatie-wacht VOOR de klik (klik triggert onmiddellijk een redirect terug)
       const navigationPromise = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 12000 }).catch(() => {});
-      const result = await clickAcceptDeep(page);
+      const result = await clickAcceptDeep(page, { alleenVinden: true });
       if (result.clicked) {
+        try {
+          await page.mouse.move(result.x - 25, result.y - 15, { steps: 4 });
+          await page.mouse.click(result.x, result.y, { delay: 60 });
+        } catch (error) {
+          console.log(`⚠️  Muisklik op DPG consent mislukt: ${error?.message}`);
+        }
         console.log(`🔒 Clicked DPG consent: "${result.clicked}"`);
         await navigationPromise;
         await new Promise(resolve => setTimeout(resolve, 2500));
@@ -1980,6 +1998,17 @@ async function loadAndPrepare(page, website, waitUntil = 'networkidle2', { isMob
 // De viewer toont in de tijdlijn 80x52px-thumbnails; zonder miniatuur wordt daar
 // het volledige screenshot (100-300 KB) gedownload, wat het openen van een site traag maakt.
 // Faalt dit, dan blijft het screenshot gewoon geldig — de viewer valt terug op het origineel.
+// Staat de pagina vlak voor de opname nog altijd op de DPG-toestemmingspagina, dan is er geen
+// homepage om te fotograferen. Die pagina toont achter haar venster een wazige voorvertoning van
+// de site, en met het venster verborgen ziet dat eruit als een onscherpe, afgekapte homepage van
+// ruim 10 KB — net groot genoeg om door `minFileSizeKB` te glippen. Dan liever een gat in de
+// tijdlijn: 'blocked page' geeft één nieuwe poging en laat de opname anders vervallen.
+function magNietOpGateStaan(page) {
+  if (page.url().includes('myprivacy.dpgmedia')) {
+    throw new Error('blocked page: DPG privacy gate niet gepasseerd');
+  }
+}
+
 async function writeThumbnail(filepath) {
   const thumbPath = filepath.replace(/\.webp$/, '.thumb.webp');
   try {
@@ -2088,6 +2117,7 @@ async function capturePage(browser, website, timestamp) {
       console.log(`🔒 ${name}: op myprivacy-pagina vlak voor screenshot — gate opnieuw afhandelen`);
       await handleDPGPrivacyGate(page);
     }
+    magNietOpGateStaan(page);
     // Beperk hoogte om WebP dimensielimiet (16383px) te voorkomen
     const desktopScrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
     const desktopCaptureHeight = Math.min(desktopScrollHeight, CONFIG.maxHeight);
@@ -2243,6 +2273,7 @@ async function capturePageMobile(browser, website, timestamp) {
       console.log(`🔒 ${name}: op myprivacy-pagina vlak voor mobile screenshot — gate opnieuw afhandelen`);
       await handleDPGPrivacyGate(page);
     }
+    magNietOpGateStaan(page);
     // Beperk hoogte om WebP dimensielimiet (16383px) te voorkomen — mobiele pagina's
     // worden bij 390px breed extreem lang, waardoor Chrome een lege buffer retourneert
     const mobileScrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
