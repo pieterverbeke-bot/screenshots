@@ -218,6 +218,17 @@ Kan ook via GitHub Actions → "Miniaturen bijwerken" (workflow_dispatch).
 
 - Do **not** add a `schedule:` trigger back to the workflow — cron-job.org is the reliable scheduler
 - Chrome draait **headed onder xvfb** in de workflow (`xvfb-run` in screenshot.yml; `take-screenshots.js` detecteert `DISPLAY`). Dit vermijdt de headless-fingerprint waarop Cloudflare/Akamai GitHub-runners blokkeren (Nieuwsblad/GvA/VRT-blocks, geblokkeerde CSS/afbeeldingen). Niet terugzetten naar pure headless zonder hertest
+- De DPG-toestemmingspagina (`myprivacy.dpgmedia.be/.nl`, een redirect op desktop) negeert sinds
+  begin december 2026 een klik uit script (`el.click()`): er vertrekt dan geen consent-aanvraag.
+  `handleDPGPrivacyGate()` zoekt de knop daarom met `clickAcceptDeep(page, { alleenVinden: true })`
+  en klikt op zijn coördinaten met `page.mouse`. Staat de pagina vlak voor de opname nog op die
+  gate, dan gooit `magNietOpGateStaan()` `blocked page` (retry, anders een gat) — anders bewaren we
+  de wazige voorvertoning achter de gate als "homepage" (10–30 KB, 0 titels)
+- Dezelfde gate staat op de magazinetitels (Libelle, Linda, Margriet, Flair, Veronica Superguide)
+  soms ín de pagina, in een shadow-host zonder `[aria-modal]`, en vergrendelt die dan op één
+  schermhoogte (`body { height: 100vh }`) — de opname is dan scherp maar afgekapt (20–50 KB,
+  desktop en mobiel). `clickInPageGate()` (Case 1b in `handleDPGPrivacyGate()`) klikt die ook
+  met de muis. De auto-clicker van `installConsentKiller` klikt uit script en helpt hier niet meer
 - `installConsentKiller` injecteert op document-start een permanente Sourcepoint-verberger (CSS + inline `!important`) én een in-page auto-clicker die de DPG privacy gate ("Jouw privacy-instellingen") accepteert zodra die verschijnt — ook ná alle Node-consent-passes (De Morgen, Humo)
 - `scrubGateBeforeShot()` verbergt vlak voor de opname ook promobalken die onderaan het venster
   vastgeplakt zijn (DPG/pexi `temptation-module` met `position: fixed`, bv. de Black Friday-balk
