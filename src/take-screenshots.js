@@ -669,6 +669,74 @@ async function clickAcceptDeep(context, { alleenVinden = false } = {}) {
   }, alleenVinden).catch(() => ({ clicked: null, found: [] }));
 }
 
+// Dezelfde DPG-gate, maar ín de pagina in plaats van als redirect: een shadow-host zonder
+// [aria-modal] die de knoppen Inloggen / Akkoord / Instellen draagt en de pagina op één
+// schermhoogte vergrendelt (`body { height: 100vh }`). Gezien op de magazinetitels (Libelle,
+// Linda, Margriet, Flair, Veronica Superguide), desktop én mobiel. Ook hier telt enkel een echte
+// muisklik; de auto-clicker in de pagina (installConsentKiller) klikt uit script en wordt
+// genegeerd. Zoekt het diepst geneste shadow-host met de gate-tekst, en daarin de knop.
+// Retourneert de tekst van de aangeklikte knop, of null als er geen gate staat.
+async function clickInPageGate(page) {
+  const knop = await page.evaluate(() => {
+    const GATE_TEXT_RE = /jouw privacy-instellingen|gebruiken cookies om informatie/i;
+    const ACCEPT_RE = /^(akkoord|akkoord en sluiten|accepteren|alles accepteren|alle cookies accepteren|ik ga akkoord)$/i;
+    const deepText = (root, depth = 0) => {
+      if (depth > 6) return '';
+      let txt = '';
+      try {
+        txt += root.textContent || '';
+        root.querySelectorAll('*').forEach(e => { if (e.shadowRoot) txt += ' ' + deepText(e.shadowRoot, depth + 1); });
+      } catch { /* niet-toegankelijke root */ }
+      return txt;
+    };
+    const findHost = (root, depth = 0) => {
+      if (depth > 6) return null;
+      try {
+        for (const e of root.querySelectorAll('*')) {
+          if (!e.shadowRoot) continue;
+          const nested = findHost(e.shadowRoot, depth + 1);
+          if (nested) return nested;
+          if (GATE_TEXT_RE.test(deepText(e.shadowRoot))) return e;
+        }
+      } catch { /* niet-toegankelijke root */ }
+      return null;
+    };
+    const host = findHost(document);
+    if (!host) return null;
+    const knoppen = [];
+    const walk = (root) => {
+      root.querySelectorAll('button, a, [role="button"]').forEach(e => knoppen.push(e));
+      root.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); });
+    };
+    walk(host.shadowRoot);
+    for (const el of knoppen) {
+      const label = (el.textContent || '').trim();
+      if (!ACCEPT_RE.test(label)) continue;
+      const s = window.getComputedStyle(el);
+      let r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || s.display === 'none' || s.visibility === 'hidden') continue;
+      if (r.bottom > window.innerHeight || r.top < 0) {
+        el.scrollIntoView({ block: 'center', inline: 'center' });
+        r = el.getBoundingClientRect();
+      }
+      return { label, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }
+    return null;
+  }).catch(() => null);
+  if (!knop) return null;
+  // De klik kan de pagina herladen; wacht daar even op, maar niet lang als het niet gebeurt
+  const navigatie = page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 4000 }).catch(() => {});
+  try {
+    await page.mouse.move(knop.x - 25, knop.y - 15, { steps: 4 });
+    await page.mouse.click(knop.x, knop.y, { delay: 60 });
+  } catch (error) {
+    console.log(`⚠️  Muisklik op DPG-gate in de pagina mislukt: ${error?.message}`);
+    return null;
+  }
+  await navigatie;
+  return knop.label;
+}
+
 // Detecteer en handel DPG Media privacy gate af (redirect naar myprivacy.dpgmedia.* of iframe)
 async function handleDPGPrivacyGate(page) {
   const url = page.url();
@@ -708,6 +776,14 @@ async function handleDPGPrivacyGate(page) {
         console.log(`🔒 DPG consent-knop niet gevonden (poging ${attempt + 1}); zichtbare knoppen: ${JSON.stringify(result.found)}`);
       }
     }
+    return;
+  }
+
+  // Case 1b: dezelfde gate in de pagina zelf, in een shadow-host (magazinetitels)
+  const inPagina = await clickInPageGate(page);
+  if (inPagina) {
+    console.log(`🔒 DPG-gate in de pagina aangeklikt met de muis: "${inPagina}"`);
+    await new Promise(resolve => setTimeout(resolve, 2000));
     return;
   }
 
