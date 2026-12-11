@@ -81,7 +81,7 @@
     "cluster": "RTL",
     "interval": 60,
     "halfHour": true,
-    "skipHours": [0, 1, 2, 3, 4, 5]
+    "skipHours": [0, 1, 2, 3, 4]
   },
   {
     "name": "telegraaf",
@@ -275,7 +275,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "libelle",
@@ -285,7 +286,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "margriet",
@@ -295,7 +297,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "flair",
@@ -305,7 +308,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "veronicasg",
@@ -315,7 +319,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "story",
@@ -325,7 +330,8 @@
     "medium": "Magazines",
     "cluster": "Magazines",
     "interval": 60,
-    "halfHour": true
+    "halfHour": true,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-almelo",
@@ -336,7 +342,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-amersfoort",
@@ -347,7 +354,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-amsterdam",
@@ -358,7 +366,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-apeldoorn",
@@ -369,7 +378,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-arnhem",
@@ -380,7 +390,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-bergenopzoom",
@@ -391,7 +402,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-breda",
@@ -402,7 +414,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-delft",
@@ -413,7 +426,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-denbosch",
@@ -424,7 +438,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-denhaag",
@@ -435,7 +450,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-deventer",
@@ -446,7 +462,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-doetinchem",
@@ -457,7 +474,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-dordrecht",
@@ -468,7 +486,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-ede",
@@ -479,7 +498,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-eindhoven",
@@ -490,7 +510,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-enschede",
@@ -501,7 +522,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-gouda",
@@ -512,7 +534,8 @@
     "cluster": "indebuurt",
     "interval": 240,
     "halfHour": true,
-    "offset": 1
+    "offset": 1,
+    "skipHours": [5]
   },
   {
     "name": "indebuurt-groningen",

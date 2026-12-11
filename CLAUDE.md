@@ -114,6 +114,8 @@ Each entry has:
 }
 ```
 - `name` must be **lowercase, URL-safe** (used in filenames and R2 keys)
+- De dag begint om **5 uur** (Brusselse tijd) voor de nieuwstitels; dat startuur staat in cron-job.org,
+  niet in de code. De bladen en indebuurt slaan uur 5 over (`skipHours: [5]`) en beginnen zoals voorheen.
 - De planning zit in `main()` van `take-screenshots.js`. Elke run is een **hele-uur-run**
   (minuut < 15) of een **halve-uur-run**:
   - `interval: 30` → beide runs
