@@ -2898,20 +2898,31 @@ function generateHTML(desktopStructure, mobileStructure, publicUrl, websitesMeta
       return false;
     }
 
-    // De eerste titels van het actieve cluster met mobiele opnames
+    // De eerste titels van het actieve cluster met mobiele opnames. Staat een
+    // titel alleen in haar cluster (NU.nl, RTL), dan staat zij vooraan en
+    // vullen de vaste vier aan, net als in cmpSitesAround: wie 'NU' kiest,
+    // verwacht NU.nl te zien. Vroeger viel de keuze dan terug op de eerste
+    // vijf titels van het alfabet, en dat waren AD en zijn regiosites.
+    // Zonder cluster ('Alle clusters') gelden de vaste vier.
     function cmpClusterSites() {
-      var sites = cmpSitesWithMobile(filterState.cluster);
-      if (sites.length < 2) sites = cmpSitesWithMobile(null);
-      return sites.slice(0, CMP_DEFAULT_SITES);
+      if (!filterState.cluster) return cmpDefaultSites(true);
+      var sites = cmpSitesWithMobile(filterState.cluster).slice(0, CMP_DEFAULT_SITES);
+      if (sites.length < 2) {
+        DEFAULT_COMPARE.forEach(function(s) {
+          if (meta[s] && mobileScreenshotData[s] && sites.indexOf(s) === -1) sites.push(s);
+        });
+      }
+      return sites.length ? sites : cmpSitesWithMobile(null).slice(0, CMP_DEFAULT_SITES);
     }
 
     // Standaardselectie bij openen: de vaste vier, over de clusters heen.
     // Zijn die er niet (nog geen mobiele opnames), dan toch maar het cluster.
-    function cmpDefaultSites() {
+    function cmpDefaultSites(zonderCluster) {
       var preset = DEFAULT_COMPARE.filter(function(site) {
         return mobileScreenshotData[site] && meta[site];
       });
-      return preset.length >= 2 ? preset.slice(0, CMP_MAX_SITES) : cmpClusterSites();
+      if (preset.length >= 2) return preset.slice(0, CMP_MAX_SITES);
+      return zonderCluster ? cmpSitesWithMobile(null).slice(0, CMP_DEFAULT_SITES) : cmpClusterSites();
     }
 
     // De vergelijking rond één titel: die titel staat er altijd in en vooraan,
@@ -3108,7 +3119,10 @@ function generateHTML(desktopStructure, mobileStructure, publicUrl, websitesMeta
       // titel van de chef, niet de hele selectie, want welke titels bij elkaar
       // horen staat hier (in websites.json) en niet daar.
       var around = cmpSitesAround(urlParams.site, (urlParams.plus || '').split(','));
-      cmpState.sites = fromUrl.length ? fromUrl.slice(0, CMP_MAX_SITES) : (around || cmpDefaultSites());
+      // Een link met alleen een cluster (?cluster=NU&view=vergelijk) opent op
+      // de titels van dat cluster, zoals de keuzelijst dat doet.
+      cmpState.sites = fromUrl.length ? fromUrl.slice(0, CMP_MAX_SITES)
+        : (around || (urlParams.cluster ? cmpClusterSites() : cmpDefaultSites()));
 
       var dates = cmpAvailableDates(cmpAllSites());
       cmpState.date = (urlParams.date && dates.indexOf(urlParams.date) > -1)
