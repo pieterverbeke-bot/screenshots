@@ -61,7 +61,8 @@
     "land": "België",
     "medium": "nieuwsmedia",
     "cluster": "BE concurrentie",
-    "interval": 60
+    "interval": 60,
+    "halfHour": true
   },
   {
     "name": "standaard",
@@ -344,6 +345,7 @@
     "medium": "nieuwsmedia",
     "cluster": "Financieel",
     "interval": 60,
+    "halfHour": true,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
   {
@@ -354,6 +356,7 @@
     "medium": "nieuwsmedia",
     "cluster": "Financieel",
     "interval": 60,
+    "halfHour": true,
     "artikelPatroon": "^https://fd[.]nl/[a-z0-9-]+/[0-9]{6,}"
   },
   {
@@ -363,7 +366,7 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
@@ -374,7 +377,7 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
@@ -385,7 +388,7 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
@@ -396,7 +399,7 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
@@ -407,8 +410,9 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
+    "offset": 1,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
   {
@@ -418,8 +422,9 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
+    "offset": 1,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
   {
@@ -429,8 +434,9 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
+    "offset": 1,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   },
   {
@@ -440,8 +446,9 @@
     "land": "Nederland",
     "medium": "nieuwsmedia",
     "cluster": "Mediahuis regio",
-    "interval": 60,
+    "interval": 180,
     "halfHour": true,
+    "offset": 1,
     "artikelPatroon": "/[0-9]{6,}[.]html"
   }
 ]

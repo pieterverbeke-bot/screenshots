@@ -123,12 +123,16 @@ Each entry has:
   - `interval: 60` → één run per uur: het hele uur, of het halve uur met `halfHour: true`
   - `interval > 60` → enkel als `(uur - offset) % (interval / 60) === 0`
 - **`halfHour` is het verdeelmechanisme**: het verplaatst werk van de ene run naar de
-  andere zonder het dagtotaal te wijzigen. Piek nu: 28 sites op het hele uur (24 elk
-  uur, plus om de drie uur de vier AD-regiosites), 21 op het halve uur. De 34
+  andere zonder het dagtotaal te wijzigen. Piek nu: 25 sites op het hele uur (21 elk
+  uur, plus om de drie uur de vier AD-regiosites), 20 op het halve uur. De 34
   indebuurt-sites zijn op 11 december 2026 geschrapt; in hun plaats kwamen HBVL, De
-  Tijd en FD (hele uur) en de acht regionale titels van Mediahuis Nederland (halve uur,
-  cluster "Mediahuis regio"). Hou een run onder de 30 sites: zoveel haalde de job
-  binnen zijn 55 minuten
+  Tijd en FD (elk uur, op het halve uur) en de acht regionale titels van Mediahuis
+  Nederland (cluster "Mediahuis regio": om de drie uur op het halve uur, in twee
+  groepen van vier via `offset`). Bewust zuinig: een run op het hele uur duurde toen
+  al 35 tot 55 minuten, tegen een grens van 55, en de Mediahuis-sites hebben bijna
+  altijd een tweede poging nodig (CSS geweigerd, Cloudflare-challenge op mobiel) —
+  elf sites kostten in een proefrun twintig minuten. Wie ze vaker wil, kijkt eerst
+  naar de duur van de runs
 - **Twee titels zijn enkel vergelijkbaar als ze in dezelfde run zitten.** Daarom staan alle
   ADR-titels op het hele uur; zet een nieuwe ADR-titel dus niet op `halfHour`
 - De Schema-pagina in de viewer toont per site het interval én het moment, zodat dit
