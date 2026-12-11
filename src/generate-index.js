@@ -3557,6 +3557,14 @@ async function main() {
 
   const { desktop, mobile } = buildStructure(objects);
   const { meta: websitesMeta, websites: allWebsites } = loadWebsitesMeta();
+  // Wat nog in de bucket staat maar uit websites.json verdween (de indebuurt-sites,
+  // tot de retentie ze opruimt), hoort niet meer in de viewer: zonder label en
+  // cluster stond het er als kale mapnaam tussen de titels.
+  for (const structuur of [desktop, mobile]) {
+    for (const site of Object.keys(structuur)) {
+      if (!websitesMeta[site]) delete structuur[site];
+    }
+  }
   const desktopCount = Object.keys(desktop).length;
   const mobileCount = Object.keys(mobile).length;
   console.log(`   ${desktopCount} website(s) with desktop screenshots`);

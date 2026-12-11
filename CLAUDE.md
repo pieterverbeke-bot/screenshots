@@ -113,15 +113,22 @@ Each entry has:
   "artikelPatroon": "~a[0-9a-f]+/"  // Optioneel: regex; enkel links die matchen tellen als artikel (titels.json)
 }
 ```
-- `name` must be **lowercase, URL-safe** (used in filenames and R2 keys)
+- `name` must be **lowercase, URL-safe** (used in filenames and R2 keys). De
+  Nieuwsmonitor kent elke naam ook (`screenshot` in `worker/src/merken.ts`, en de lijst
+  in `worker/test/screenshots.test.ts`): een site erbij, eraf of hernoemd hoort daar
+  mee te veranderen, anders telt haar top 10 niet mee op /analyse
 - De planning zit in `main()` van `take-screenshots.js`. Elke run is een **hele-uur-run**
   (minuut < 15) of een **halve-uur-run**:
   - `interval: 30` → beide runs
   - `interval: 60` → één run per uur: het hele uur, of het halve uur met `halfHour: true`
   - `interval > 60` → enkel als `(uur - offset) % (interval / 60) === 0`
 - **`halfHour` is het verdeelmechanisme**: het verplaatst werk van de ene run naar de
-  andere zonder het dagtotaal te wijzigen. Piek nu: 25 sites op het hele uur, 30 op het
-  halve uur (de 34 indebuurt-sites komen om de vier uur samen binnen, met `offset: 1`)
+  andere zonder het dagtotaal te wijzigen. Piek nu: 28 sites op het hele uur (24 elk
+  uur, plus om de drie uur de vier AD-regiosites), 21 op het halve uur. De 34
+  indebuurt-sites zijn op 11 december 2026 geschrapt; in hun plaats kwamen HBVL, De
+  Tijd en FD (hele uur) en de acht regionale titels van Mediahuis Nederland (halve uur,
+  cluster "Mediahuis regio"). Hou een run onder de 30 sites: zoveel haalde de job
+  binnen zijn 55 minuten
 - **Twee titels zijn enkel vergelijkbaar als ze in dezelfde run zitten.** Daarom staan alle
   ADR-titels op het hele uur; zet een nieuwe ADR-titel dus niet op `halfHour`
 - De Schema-pagina in de viewer toont per site het interval én het moment, zodat dit
